@@ -1,6 +1,9 @@
 /* zfs_config.h.  Generated from zfs_config.h.in by configure.  */
 /* zfs_config.h.in.  Generated from configure.ac by autoheader.  */
 
+/* Define to 1 to disable ZFS channel program support */
+/* #undef DISABLE_ZCP */
+
 /* Define to 1 if translation of program messages to the user's native
    language is requested. */
 #define ENABLE_NLS 1
@@ -289,7 +292,7 @@
 #define HAVE_FLUSH_DELAY_WORKQUEUE_INTERNAL 1
 
 /* use system_delay_wq for delay workqueue */
-/* #undef HAVE_FLUSH_DELAY_WORKQUEUE_PERCPU */
+#define HAVE_FLUSH_DELAY_WORKQUEUE_PERCPU 1
 
 /* follow_down() takes a flags parameter */
 #define HAVE_FOLLOW_DOWN_FLAGS 1
@@ -492,6 +495,9 @@
 /* kernel has kernel_neon_* functions */
 /* #undef HAVE_KERNEL_NEON */
 
+/* kernel_neon_* take a user_fpsimd_state */
+/* #undef HAVE_KERNEL_NEON_STATE */
+
 /* kernel does stack verification */
 #define HAVE_KERNEL_OBJTOOL 1
 
@@ -614,6 +620,9 @@
 
 /* revalidate_disk_size() is available */
 /* #undef HAVE_REVALIDATE_DISK_SIZE */
+
+/* rq_for_each_bvec() is available */
+#define HAVE_RQ_FOR_EACH_BVEC 1
 
 /* Define to 1 if you have the <security/pam_modules.h> header file. */
 #define HAVE_SECURITY_PAM_MODULES_H 1
@@ -897,7 +906,7 @@
 #define ZFS_DEVICE_MINOR 249
 
 /* Define the project alias string. */
-#define ZFS_META_ALIAS "zfs-2.4.4-1"
+#define ZFS_META_ALIAS "zfs-2.4.5-1"
 
 /* Define the project author. */
 #define ZFS_META_AUTHOR "OpenZFS"
@@ -930,7 +939,7 @@
 #define ZFS_META_RELEASE "1"
 
 /* Define the project version. */
-#define ZFS_META_VERSION "2.4.4"
+#define ZFS_META_VERSION "2.4.5"
 
 /* count is located in percpu_ref.data */
 #define ZFS_PERCPU_REF_COUNT_IN_DATA 1
