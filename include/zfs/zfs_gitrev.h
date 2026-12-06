@@ -1,1 +1,1 @@
-#define	ZFS_META_GITREV "393f1eec6-dirty"
+#define	ZFS_META_GITREV "aefc3be38-dirty"

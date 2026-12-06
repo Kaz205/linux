@@ -83,17 +83,19 @@ clean-FreeBSD:
 clean: clean-Linux
 
 .PHONY: modules_uninstall-Linux-legacy
+lua_dir = lua/
 modules_uninstall-Linux-legacy:
-	$(RM) -r $(addprefix $(KMODDIR)/$(INSTALL_MOD_DIR)/,spl/ avl/ icp/ lua/ nvpair/ unicode/ zcommon/ zfs/ zstd/)
+	$(RM) -r $(addprefix $(KMODDIR)/$(INSTALL_MOD_DIR)/,spl/ avl/ icp/ $(lua_dir) nvpair/ unicode/ zcommon/ zfs/ zstd/)
 
-KMODDIR := $(INSTALL_MOD_PATH)/lib/modules/7.3.4-g3ecf5cbb8573
+
+KMODDIR := $(INSTALL_MOD_PATH)/lib/modules/7.3.7-g0630dba643cb
 modules_install-Linux: modules_uninstall-Linux-legacy
 	@# Install the kernel modules
 	$(MAKE) -C /home/kazuki/linux M="$$PWD" modules_install \
 		INSTALL_MOD_PATH=$(INSTALL_MOD_PATH) \
 		INSTALL_MOD_DIR=$(INSTALL_MOD_DIR) \
 		$(if ,ARCH=) \
-		KERNELRELEASE=7.3.4-g3ecf5cbb8573
+		KERNELRELEASE=7.3.7-g0630dba643cb
 	@# Remove extraneous build products when packaging
 	if [ -n "$(DESTDIR)" ] && [ "$(DONT_DELETE_MODULES_FILES)" != "1" ]; then \
 		find $(KMODDIR) -name 'modules.*' -delete; \
@@ -104,11 +106,11 @@ modules_install-Linux: modules_uninstall-Linux-legacy
 	@# Naturally, depmod is less than amused by this.
 	@# So if we find it missing or with one of these present,
 	@# we check for the alternate path for the System.map
-	sysmap=$(INSTALL_MOD_PATH)/boot/System.map-7.3.4-g3ecf5cbb8573; \
+	sysmap=$(INSTALL_MOD_PATH)/boot/System.map-7.3.7-g0630dba643cb; \
 	{ [ -f "$$sysmap" ] && [ $$(wc -l < "$$sysmap") -ge 100 ]; } || \
-		sysmap=$(INSTALL_MOD_PATH)/usr/lib/debug/boot/System.map-7.3.4-g3ecf5cbb8573; \
+		sysmap=$(INSTALL_MOD_PATH)/usr/lib/debug/boot/System.map-7.3.7-g0630dba643cb; \
 	if [ -f $$sysmap ]; then \
-		depmod -ae -F $$sysmap 7.3.4-g3ecf5cbb8573 -b $(INSTALL_MOD_PATH)/; \
+		depmod -ae -F $$sysmap 7.3.7-g0630dba643cb -b $(INSTALL_MOD_PATH)/; \
 	fi
 
 modules_install-FreeBSD:
@@ -118,8 +120,8 @@ modules_install-FreeBSD:
 modules_install: modules_install-Linux
 
 data_install-Linux:
-	@mkdir -p $(DESTDIR)//usr/src/zfs-2.4.4/7.3.4-g3ecf5cbb8573
-	cp ../zfs.release ../zfs_config.h NONE $(DESTDIR)//usr/src/zfs-2.4.4/7.3.4-g3ecf5cbb8573
+	@mkdir -p $(DESTDIR)//usr/src/zfs-2.4.5/7.3.7-g0630dba643cb
+	cp ../zfs.release ../zfs_config.h NONE $(DESTDIR)//usr/src/zfs-2.4.5/7.3.7-g0630dba643cb
 
 data_install-FreeBSD:
 	@
@@ -136,7 +138,7 @@ modules_uninstall-FreeBSD:
 modules_uninstall: modules_uninstall-Linux
 
 data_uninstall-Linux:
-	$(RM) $(addprefix $(DESTDIR)//usr/src/zfs-2.4.4/7.3.4-g3ecf5cbb8573/,zfs.release zfs_config.h NONE)
+	$(RM) $(addprefix $(DESTDIR)//usr/src/zfs-2.4.5/7.3.7-g0630dba643cb/,zfs.release zfs_config.h NONE)
 
 data_uninstall-FreeBSD:
 	@
@@ -158,7 +160,7 @@ cppcheck-Linux:
 		-I ../include/os/linux/spl \
 		-I ../include/os/linux/zfs \
 		-I ../include \
-		avl icp lua nvpair unicode zcommon zfs zstd os/linux
+		avl icp $(lua_dir) nvpair unicode zcommon zfs zstd os/linux
 
 cppcheck-FreeBSD:
 	@true
