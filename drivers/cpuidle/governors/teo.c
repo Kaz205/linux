@@ -309,6 +309,7 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
 		      bool *stop_tick)
 {
 	struct teo_cpu *cpu_data = this_cpu_ptr(&teo_cpus);
+	bool tick_intercept_unlikely = true;
 	s64 latency_req = dev->latency_req;
 	ktime_t delta_tick = TICK_NSEC / 2;
 	unsigned int idx_intercept_sum = 0;
@@ -419,6 +420,14 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
 			if (dev->states_usage[i].disable)
 				continue;
 
+			/*
+			 * An intercept below the target residency of state idx
+			 * is likely, so if it is going to interfere with the
+			 * tick, stopping the tick should be avoided.
+			 */
+			if (drv->states[idx].target_residency_ns < TICK_NSEC)
+				tick_intercept_unlikely = false;
+
 			idx = i;
 			if (2 * intercept_sum > idx_intercept_sum &&
 			    i <= intercept_max_idx)
@@ -520,13 +529,16 @@ static int teo_select(struct cpuidle_driver *drv, struct cpuidle_device *dev,
 		duration_ns = TICK_NSEC / 2;
 
 end:
+	if (tick_nohz_tick_stopped())
+		return idx;
+
 	/*
-	 * Allow the tick to be stopped unless the selected state is a polling
-	 * one or the expected idle duration is shorter than the tick period
-	 * length.
+	 * Allow the tick to be stopped if the selected state is not a polling
+	 * one, the expected idle duration is at least equal to the tick period
+	 * length, and no intercepts below the tick period length are expected.
 	 */
-	if ((!(drv->states[idx].flags & CPUIDLE_FLAG_POLLING) &&
-	    duration_ns >= TICK_NSEC) || tick_nohz_tick_stopped())
+	if (!(drv->states[idx].flags & CPUIDLE_FLAG_POLLING) &&
+	    duration_ns >= TICK_NSEC && tick_intercept_unlikely)
 		return idx;
 
 	/*
