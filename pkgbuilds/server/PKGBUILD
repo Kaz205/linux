@@ -25,7 +25,7 @@ options=(
 _srcname=linux-BRANCH
 _srctag=v${pkgver%.*}-${pkgver##*.}
 source=(
-  "https://github.com/Kaz205/linux/archive/refs/heads/BRANCH.zip"
+  "$_srcname::git+https://github.com/Kaz205/linux.git#branch=BRANCH"
 )
 sha256sums=('SKIP')
 
